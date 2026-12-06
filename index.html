@@ -140,6 +140,30 @@ body {
     font-size: 14px;
 }
 
+.location-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: -18px auto 28px;
+    color: #80666a;
+    font-size: 12px;
+    text-align: center;
+    min-height: 20px;
+}
+
+.location-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #b29b84;
+    flex-shrink: 0;
+}
+
+.location-status.detected .location-dot {
+    background: #27834b;
+}
+
 .district-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -158,6 +182,7 @@ body {
     text-align: left;
     width: 100%;
     color: var(--dark);
+    position: relative;
 }
 
 .district-card:hover {
@@ -166,16 +191,26 @@ body {
     box-shadow: 0 12px 30px rgba(57,0,12,.10);
 }
 
-.district-number {
-    font-size: 12px;
-    color: #a58a79;
+.district-card.nearest {
+    border: 2px solid var(--primary);
+    background: #fffaf0;
+}
+
+.nearest-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: var(--cream);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
+    margin-bottom: 9px;
 }
 
 .district-card h3 {
     font-size: 21px;
-    margin: 15px 0 5px;
+    margin: 5px 0;
 }
 
 .district-card p {
@@ -335,6 +370,19 @@ footer span {
     color: var(--gold);
 }
 
+.visitor-count {
+    margin-bottom: 9px;
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+.visitor-count strong {
+    color: var(--cream);
+    font-size: 15px;
+    margin-left: 4px;
+}
+
 button:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 4px;
@@ -452,6 +500,11 @@ button:focus-visible {
         </p>
     </div>
 
+    <div class="location-status" id="locationStatus" aria-live="polite">
+        <span class="location-dot"></span>
+        <span id="locationMessage">Finding your nearest district...</span>
+    </div>
+
     <div class="district-grid" id="districtGrid"></div>
 </main>
 
@@ -466,8 +519,12 @@ button:focus-visible {
 </section>
 
 <footer>
-    © 2026 <span>Catering Kerala</span>.
-    Built for the community.
+    <div class="visitor-count">
+        Visitors in the last hour:
+        <strong id="visitorCount">—</strong>
+    </div>
+
+    © Kerala Catering | Built for the community.
 </footer>
 
 <div class="modal-overlay"
@@ -480,9 +537,7 @@ button:focus-visible {
     <div class="modal">
         <div class="whatsapp-icon">W</div>
 
-        <h2 id="modalTitle">
-            Joining Community
-        </h2>
+        <h2 id="modalTitle">Joining Community</h2>
 
         <p id="modalDescription">
             Preparing your WhatsApp group...
@@ -499,7 +554,8 @@ button:focus-visible {
         </div>
 
         <button class="cancel-button"
-                onclick="cancelRedirect()">
+                id="cancelButton"
+                type="button">
             Cancel
         </button>
     </div>
@@ -509,79 +565,185 @@ button:focus-visible {
 const districts = [
     {
         name: "Trivandrum",
-        number: "01",
+        latitude: 8.5241,
+        longitude: 76.9366,
         description: "Catering work opportunities",
         link: "https://chat.whatsapp.com/D4WWfI1f4XCGYg7pFoxZWQ?mode=gi_t"
     },
     {
         name: "Kollam",
-        number: "02",
+        latitude: 8.8932,
+        longitude: 76.6141,
         description: "Catering work opportunities",
         link: "https://chat.whatsapp.com/Cgy9P1mVDnHKZ8d60YcscQ?mode=gi_t"
     },
     {
         name: "Kottayam",
-        number: "03",
+        latitude: 9.5916,
+        longitude: 76.5222,
         description: "Catering work opportunities",
         link: "https://chat.whatsapp.com/LKsXMTmkYouFjvRcpjYoQ5?mode=gi_t"
     },
     {
         name: "Ernakulam",
-        number: "04",
+        latitude: 9.9816,
+        longitude: 76.2999,
         description: "Catering work opportunities",
         link: "https://chat.whatsapp.com/G1JOlOFYE5VKm4ohgX8c0b?mode=gi_t"
     },
     {
         name: "Thrissur",
-        number: "05",
+        latitude: 10.5276,
+        longitude: 76.2144,
         description: "Catering work opportunities",
         link: "https://chat.whatsapp.com/DQuHTRPo2PZ3Nqelh8gsjR"
     },
     {
         name: "Alappuzha",
-        number: "06",
+        latitude: 9.4981,
+        longitude: 76.3388,
         description: "Catering work opportunities",
         link: "https://chat.whatsapp.com/JcyD7CmsP8HA0M4NYGgX1v"
     }
 ];
 
 const districtGrid = document.getElementById("districtGrid");
-
-districts.forEach((district) => {
-    const card = document.createElement("button");
-
-    card.className = "district-card";
-    card.type = "button";
-
-    card.innerHTML = `
-        <div class="district-number">
-            DISTRICT / ${district.number}
-        </div>
-
-        <h3>${district.name}</h3>
-
-        <p>${district.description}</p>
-
-        <div class="join-button">
-            <span>JOIN WHATSAPP GROUP</span>
-            <span>↗</span>
-        </div>
-    `;
-
-    card.addEventListener("click", () => {
-        startRedirect(district);
-    });
-
-    districtGrid.appendChild(card);
-});
-
-let countdownInterval = null;
-let redirecting = false;
+const locationStatus = document.getElementById("locationStatus");
+const locationMessage = document.getElementById("locationMessage");
 
 const modal = document.getElementById("redirectModal");
 const countdownElement = document.getElementById("countdown");
 const description = document.getElementById("modalDescription");
 const progressBar = document.getElementById("progressBar");
+const cancelButton = document.getElementById("cancelButton");
+
+let countdownInterval = null;
+let redirecting = false;
+let nearestDistrict = null;
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    const earthRadius = 6371;
+    const toRadians = value => value * Math.PI / 180;
+
+    const dLat = toRadians(lat2 - lat1);
+    const dLon = toRadians(lon2 - lon1);
+
+    const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRadians(lat1)) *
+        Math.cos(toRadians(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+    return earthRadius * 2 *
+        Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function renderDistricts() {
+    const sortedDistricts = [...districts];
+
+    if (nearestDistrict) {
+        sortedDistricts.sort((a, b) => {
+            if (a.name === nearestDistrict.name) return -1;
+            if (b.name === nearestDistrict.name) return 1;
+            return 0;
+        });
+    }
+
+    districtGrid.replaceChildren();
+
+    sortedDistricts.forEach((district) => {
+        const card = document.createElement("button");
+
+        card.className = "district-card";
+        card.type = "button";
+
+        if (nearestDistrict &&
+            district.name === nearestDistrict.name) {
+            card.classList.add("nearest");
+        }
+
+        const badge = document.createElement("span");
+        badge.className = "nearest-badge";
+        badge.textContent = "NEAREST TO YOU";
+
+        const heading = document.createElement("h3");
+        heading.textContent = district.name;
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = district.description;
+
+        const joinButton = document.createElement("div");
+        joinButton.className = "join-button";
+
+        const joinText = document.createElement("span");
+        joinText.textContent = "JOIN WHATSAPP GROUP";
+
+        const arrow = document.createElement("span");
+        arrow.textContent = "↗";
+        arrow.setAttribute("aria-hidden", "true");
+
+        joinButton.append(joinText, arrow);
+
+        if (nearestDistrict &&
+            district.name === nearestDistrict.name) {
+            card.appendChild(badge);
+        }
+
+        card.append(heading, paragraph, joinButton);
+
+        card.addEventListener("click", () => {
+            startRedirect(district);
+        });
+
+        districtGrid.appendChild(card);
+    });
+}
+
+function detectLocation() {
+    if (!("geolocation" in navigator)) {
+        locationMessage.textContent =
+            "Location detection is not supported. Choose your district.";
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            const userLat = position.coords.latitude;
+            const userLon = position.coords.longitude;
+
+            nearestDistrict = districts.reduce((nearest, district) => {
+                const distance = calculateDistance(
+                    userLat,
+                    userLon,
+                    district.latitude,
+                    district.longitude
+                );
+
+                if (!nearest || distance < nearest.distance) {
+                    return { ...district, distance };
+                }
+
+                return nearest;
+            }, null);
+
+            locationStatus.classList.add("detected");
+
+            locationMessage.textContent =
+                `Nearest available district: ${nearestDistrict.name}`;
+
+            renderDistricts();
+        },
+        () => {
+            locationMessage.textContent =
+                "Location unavailable. Choose your district manually.";
+        },
+        {
+            enableHighAccuracy: false,
+            timeout: 10000,
+            maximumAge: 300000
+        }
+    );
+}
 
 function startRedirect(district) {
     if (redirecting) return;
@@ -593,16 +755,16 @@ function startRedirect(district) {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
 
-    description.innerText =
+    description.textContent =
         `You are joining the ${district.name} catering community.`;
 
-    countdownElement.innerText = seconds;
+    countdownElement.textContent = seconds;
     progressBar.style.width = "0%";
 
     countdownInterval = setInterval(() => {
         seconds--;
 
-        countdownElement.innerText = seconds;
+        countdownElement.textContent = seconds;
 
         progressBar.style.width =
             ((2 - seconds) / 2 * 100) + "%";
@@ -612,6 +774,8 @@ function startRedirect(district) {
             window.location.href = district.link;
         }
     }, 1000);
+
+    cancelButton.focus();
 }
 
 function cancelRedirect() {
@@ -621,15 +785,47 @@ function cancelRedirect() {
     modal.setAttribute("aria-hidden", "true");
 
     progressBar.style.width = "0%";
-
     redirecting = false;
 }
+
+cancelButton.addEventListener("click", cancelRedirect);
 
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && redirecting) {
         cancelRedirect();
     }
 });
+
+async function loadVisitorCount() {
+    const countElement = document.getElementById("visitorCount");
+
+    try {
+        const response = await fetch("/api/visits", {
+            method: "GET",
+            cache: "no-store",
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Visitor count unavailable");
+        }
+
+        const data = await response.json();
+
+        if (Number.isInteger(data.count) && data.count >= 0) {
+            countElement.textContent =
+                data.count.toLocaleString("en-IN");
+        } else {
+            throw new Error("Invalid visitor count");
+        }
+    } catch (error) {
+        countElement.textContent = "Unavailable";
+    }
+}
+
+renderDistricts();
+detectLocation();
+loadVisitorCount();
 </script>
 
 </body>

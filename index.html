@@ -518,14 +518,66 @@ button:focus-visible {
     </p>
 </section>
 
-<footer>
-    <div class="visitor-count">
-        Visitors in the last hour:
-        <strong id="visitorCount">—</strong>
-    </div>
 
-    © Kerala Catering | Built for the community.
-</footer>
+footer {
+    background: var(--primary);
+    color: var(--cream);
+    text-align: center;
+    padding: 25px 15px;
+}
+
+.visitor-count {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: #f4dfce;
+    font-size: 13px;
+}
+
+.visitor-icon {
+    color: var(--gold);
+    font-size: 17px;
+}
+
+.visitor-count strong {
+    color: var(--cream);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.footer-divider {
+    width: 45px;
+    height: 1px;
+    background: rgba(227,190,148,.5);
+    margin: 16px auto;
+}
+
+.copyright {
+    color: var(--cream);
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+.copyright span {
+    color: var(--gold);
+}
+
+@media (max-width: 480px) {
+    footer {
+        padding: 23px 12px;
+    }
+
+    .visitor-count {
+        font-size: 12px;
+        gap: 7px;
+    }
+
+    .copyright {
+        font-size: 11px;
+    }
+}
+
 
 <div class="modal-overlay"
      id="redirectModal"

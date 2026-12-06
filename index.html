@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,6 +115,7 @@ body {
     border-radius: 50%;
     top: -100px;
     right: -70px;
+    pointer-events: none;
 }
 
 .container {
@@ -126,7 +126,7 @@ body {
 
 .section-heading {
     text-align: center;
-    margin-bottom: 38px;
+    margin-bottom: 25px;
 }
 
 .section-heading h2 {
@@ -140,28 +140,54 @@ body {
     font-size: 14px;
 }
 
+.location-helper {
+    max-width: 520px;
+    margin: 0 auto 30px;
+    text-align: center;
+    padding: 18px;
+    border: 1px solid #ead8c4;
+    border-radius: 12px;
+    background: rgba(255,253,248,.75);
+}
+
+.location-helper p {
+    color: #80666a;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.location-button {
+    border: 1px solid var(--primary);
+    background: transparent;
+    color: var(--primary);
+    padding: 10px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background .2s ease, color .2s ease;
+}
+
+.location-button:hover {
+    background: var(--primary);
+    color: var(--cream);
+}
+
+.location-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
 .location-status {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin: -18px auto 28px;
     color: #80666a;
     font-size: 12px;
     text-align: center;
     min-height: 20px;
+    margin: -12px auto 25px;
 }
 
-.location-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #b29b84;
-    flex-shrink: 0;
-}
-
-.location-status.detected .location-dot {
-    background: #27834b;
+.location-status.detected {
+    color: #287a45;
 }
 
 .district-grid {
@@ -362,25 +388,44 @@ footer {
     background: var(--primary);
     color: var(--cream);
     text-align: center;
-    padding: 22px 15px;
-    font-size: 12px;
-}
-
-footer span {
-    color: var(--gold);
+    padding: 25px 15px;
 }
 
 .visitor-count {
-    margin-bottom: 9px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: #f4dfce;
+    font-size: 13px;
+}
+
+.visitor-icon {
     color: var(--gold);
-    font-size: 12px;
-    letter-spacing: .3px;
+    font-size: 17px;
 }
 
 .visitor-count strong {
     color: var(--cream);
-    font-size: 15px;
-    margin-left: 4px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.footer-divider {
+    width: 45px;
+    height: 1px;
+    background: rgba(227,190,148,.5);
+    margin: 16px auto;
+}
+
+.copyright {
+    color: var(--cream);
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+.copyright span {
+    color: var(--gold);
 }
 
 button:focus-visible {
@@ -445,6 +490,19 @@ button:focus-visible {
     .section-heading {
         margin-bottom: 25px;
     }
+
+    footer {
+        padding: 23px 12px;
+    }
+
+    .visitor-count {
+        font-size: 12px;
+        gap: 7px;
+    }
+
+    .copyright {
+        font-size: 11px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -493,19 +551,35 @@ button:focus-visible {
 </header>
 
 <main class="container">
+
     <div class="section-heading">
         <h2>Choose Your District</h2>
-        <p>
-            Select your preferred location to join the group.
-        </p>
+        <p>Select your preferred location to join the group.</p>
     </div>
 
-    <div class="location-status" id="locationStatus" aria-live="polite">
-        <span class="location-dot"></span>
-        <span id="locationMessage">Finding your nearest district...</span>
+    <div class="location-helper">
+        <p>
+            Find the nearest available district and see its
+            WhatsApp group first. Your location is only used
+            to sort this list.
+        </p>
+
+        <button
+            class="location-button"
+            id="locationButton"
+            type="button">
+            Find My District
+        </button>
+    </div>
+
+    <div
+        class="location-status"
+        id="locationStatus"
+        aria-live="polite">
     </div>
 
     <div class="district-grid" id="districtGrid"></div>
+
 </main>
 
 <section class="community">
@@ -518,75 +592,32 @@ button:focus-visible {
     </p>
 </section>
 
+<footer>
 
-footer {
-    background: var(--primary);
-    color: var(--cream);
-    text-align: center;
-    padding: 25px 15px;
-}
+    <div class="visitor-count">
+        <span class="visitor-icon" aria-hidden="true">◉</span>
+        <span>Visitors in the last hour:</span>
+        <strong id="visitorCount">—</strong>
+    </div>
 
-.visitor-count {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 9px;
-    color: #f4dfce;
-    font-size: 13px;
-}
+    <div class="footer-divider"></div>
 
-.visitor-icon {
-    color: var(--gold);
-    font-size: 17px;
-}
+    <p class="copyright">
+        © Kerala Catering | Built for the community.
+    </p>
 
-.visitor-count strong {
-    color: var(--cream);
-    font-size: 17px;
-    font-weight: 800;
-}
+</footer>
 
-.footer-divider {
-    width: 45px;
-    height: 1px;
-    background: rgba(227,190,148,.5);
-    margin: 16px auto;
-}
-
-.copyright {
-    color: var(--cream);
-    font-size: 12px;
-    letter-spacing: .3px;
-}
-
-.copyright span {
-    color: var(--gold);
-}
-
-@media (max-width: 480px) {
-    footer {
-        padding: 23px 12px;
-    }
-
-    .visitor-count {
-        font-size: 12px;
-        gap: 7px;
-    }
-
-    .copyright {
-        font-size: 11px;
-    }
-}
-
-
-<div class="modal-overlay"
-     id="redirectModal"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="modalTitle"
-     aria-hidden="true">
+<div
+    class="modal-overlay"
+    id="redirectModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    aria-hidden="true">
 
     <div class="modal">
+
         <div class="whatsapp-icon">W</div>
 
         <h2 id="modalTitle">Joining Community</h2>
@@ -605,15 +636,19 @@ footer {
             <div class="progress-bar" id="progressBar"></div>
         </div>
 
-        <button class="cancel-button"
-                id="cancelButton"
-                type="button">
+        <button
+            class="cancel-button"
+            id="cancelButton"
+            type="button">
             Cancel
         </button>
+
     </div>
 </div>
 
 <script>
+"use strict";
+
 const districts = [
     {
         name: "Trivandrum",
@@ -660,12 +695,12 @@ const districts = [
 ];
 
 const districtGrid = document.getElementById("districtGrid");
+const locationButton = document.getElementById("locationButton");
 const locationStatus = document.getElementById("locationStatus");
-const locationMessage = document.getElementById("locationMessage");
 
 const modal = document.getElementById("redirectModal");
 const countdownElement = document.getElementById("countdown");
-const description = document.getElementById("modalDescription");
+const modalDescription = document.getElementById("modalDescription");
 const progressBar = document.getElementById("progressBar");
 const cancelButton = document.getElementById("cancelButton");
 
@@ -675,6 +710,7 @@ let nearestDistrict = null;
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
     const earthRadius = 6371;
+
     const toRadians = value => value * Math.PI / 180;
 
     const dLat = toRadians(lat2 - lat1);
@@ -703,20 +739,24 @@ function renderDistricts() {
 
     districtGrid.replaceChildren();
 
-    sortedDistricts.forEach((district) => {
+    sortedDistricts.forEach(district => {
         const card = document.createElement("button");
 
         card.className = "district-card";
         card.type = "button";
 
-        if (nearestDistrict &&
-            district.name === nearestDistrict.name) {
+        if (
+            nearestDistrict &&
+            district.name === nearestDistrict.name
+        ) {
             card.classList.add("nearest");
-        }
 
-        const badge = document.createElement("span");
-        badge.className = "nearest-badge";
-        badge.textContent = "NEAREST TO YOU";
+            const badge = document.createElement("span");
+            badge.className = "nearest-badge";
+            badge.textContent = "NEAREST TO YOU";
+
+            card.appendChild(badge);
+        }
 
         const heading = document.createElement("h3");
         heading.textContent = district.name;
@@ -736,11 +776,6 @@ function renderDistricts() {
 
         joinButton.append(joinText, arrow);
 
-        if (nearestDistrict &&
-            district.name === nearestDistrict.name) {
-            card.appendChild(badge);
-        }
-
         card.append(heading, paragraph, joinButton);
 
         card.addEventListener("click", () => {
@@ -753,42 +788,67 @@ function renderDistricts() {
 
 function detectLocation() {
     if (!("geolocation" in navigator)) {
-        locationMessage.textContent =
-            "Location detection is not supported. Choose your district.";
+        locationStatus.textContent =
+            "Location detection is not supported. You can choose manually.";
+        locationButton.disabled = false;
         return;
     }
 
+    locationButton.disabled = true;
+    locationButton.textContent = "Finding your district...";
+
+    locationStatus.textContent =
+        "Waiting for location permission...";
+
     navigator.geolocation.getCurrentPosition(
-        (position) => {
-            const userLat = position.coords.latitude;
-            const userLon = position.coords.longitude;
+        position => {
+            const userLatitude = position.coords.latitude;
+            const userLongitude = position.coords.longitude;
 
             nearestDistrict = districts.reduce((nearest, district) => {
                 const distance = calculateDistance(
-                    userLat,
-                    userLon,
+                    userLatitude,
+                    userLongitude,
                     district.latitude,
                     district.longitude
                 );
 
                 if (!nearest || distance < nearest.distance) {
-                    return { ...district, distance };
+                    return {
+                        ...district,
+                        distance
+                    };
                 }
 
                 return nearest;
             }, null);
 
+            locationStatus.textContent =
+                `Nearest available district: ${nearestDistrict.name}`;
+
             locationStatus.classList.add("detected");
 
-            locationMessage.textContent =
-                `Nearest available district: ${nearestDistrict.name}`;
+            locationButton.textContent = "Location Found";
 
             renderDistricts();
         },
-        () => {
-            locationMessage.textContent =
-                "Location unavailable. Choose your district manually.";
+
+        error => {
+            locationButton.disabled = false;
+            locationButton.textContent = "Try Again";
+
+            if (error.code === error.PERMISSION_DENIED) {
+                locationStatus.textContent =
+                    "Location permission was not granted. Please choose your district manually.";
+            } else if (error.code === error.TIMEOUT) {
+                locationStatus.textContent =
+                    "Location request timed out. You can choose your district manually.";
+            } else {
+                locationStatus.textContent =
+                    "Unable to detect location. Please choose your district manually.";
+            }
         },
+
         {
             enableHighAccuracy: false,
             timeout: 10000,
@@ -807,7 +867,7 @@ function startRedirect(district) {
     modal.classList.add("active");
     modal.setAttribute("aria-hidden", "false");
 
-    description.textContent =
+    modalDescription.textContent =
         `You are joining the ${district.name} catering community.`;
 
     countdownElement.textContent = seconds;
@@ -831,18 +891,23 @@ function startRedirect(district) {
 }
 
 function cancelRedirect() {
+    if (!redirecting) return;
+
     clearInterval(countdownInterval);
 
     modal.classList.remove("active");
     modal.setAttribute("aria-hidden", "true");
 
     progressBar.style.width = "0%";
+
     redirecting = false;
 }
 
+locationButton.addEventListener("click", detectLocation);
+
 cancelButton.addEventListener("click", cancelRedirect);
 
-document.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", event => {
     if (event.key === "Escape" && redirecting) {
         cancelRedirect();
     }
@@ -864,19 +929,22 @@ async function loadVisitorCount() {
 
         const data = await response.json();
 
-        if (Number.isInteger(data.count) && data.count >= 0) {
-            countElement.textContent =
-                data.count.toLocaleString("en-IN");
-        } else {
+        if (
+            !Number.isInteger(data.count) ||
+            data.count < 0
+        ) {
             throw new Error("Invalid visitor count");
         }
+
+        countElement.textContent =
+            data.count.toLocaleString("en-IN");
+
     } catch (error) {
         countElement.textContent = "Unavailable";
     }
 }
 
 renderDistricts();
-detectLocation();
 loadVisitorCount();
 </script>
 

@@ -1,4 +1,3 @@
-
 import { randomUUID } from "node:crypto";
 
 export default async function handler(req, res) {
@@ -6,6 +5,7 @@ export default async function handler(req, res) {
 
     if (req.method !== "GET") {
         res.setHeader("Allow", "GET");
+
         return res.status(405).json({
             error: "Method not allowed"
         });
@@ -35,15 +35,19 @@ export default async function handler(req, res) {
         }
 
         const now = Date.now();
-        const oneHourAgo = now - (60 * 60 * 1000);
 
-        const redisKey = "kerala-catering:visitors:last-hour";
+        const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+
+        const redisKey = "kerala-catering:visitors:last-24-hours";
 
         const commands = [
             ["ZADD", redisKey, now, visitorId],
-            ["ZREMRANGEBYSCORE", redisKey, "-inf", oneHourAgo],
+
+            ["ZREMRANGEBYSCORE", redisKey, "-inf", twentyFourHoursAgo],
+
             ["ZCARD", redisKey],
-            ["EXPIRE", redisKey, 7200]
+
+            ["EXPIRE", redisKey, 172800]
         ];
 
         const redisResponse = await fetch(
@@ -76,7 +80,7 @@ export default async function handler(req, res) {
 
         return res.status(200).json({
             count,
-            period: "last-hour"
+            period: "last-24-hours"
         });
 
     } catch (error) {

@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 
 const COOKIE_NAME = "kerala_visitor";
-const REDIS_KEY = "kerala-catering:total-unique-visitors";
+const REDIS_KEY = "kerala-catering:total-visitors";
 
 export default async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
@@ -99,7 +99,7 @@ export default async function handler(req, res) {
 
         return res.status(200).json({
             count,
-            type: "total-unique-visitors"
+            type: "total-visitors"
         });
 
     } catch (error) {

@@ -167,6 +167,24 @@ body {
     background: #27834b;
 }
 
+.location-button {
+    display: block;
+    margin: 0 auto 25px;
+    padding: 9px 16px;
+    border: 1px solid var(--primary);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.location-button:hover {
+    background: var(--primary);
+    color: var(--cream);
+}
+
 .district-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -545,8 +563,12 @@ button:focus-visible {
 
     <div class="location-status" id="locationStatus" aria-live="polite">
         <span class="location-dot"></span>
-        <span id="locationMessage">Choose your district to get started.</span>
+        <span id="locationMessage">Location access is optional.</span>
     </div>
+
+    <button class="location-button" id="locationButton" type="button">
+        Find My Nearest District
+    </button>
 
     <div class="district-grid" id="districtGrid"></div>
 </main>
@@ -561,8 +583,8 @@ button:focus-visible {
 
 <footer>
     <div class="visitor-count">
-        <span>Visitors in the last 24 hours:</span>
-        <strong id="visitorCount">Unavailable</strong>
+        <span>Total unique visitors:</span>
+        <strong id="visitorCount">Loading...</strong>
     </div>
 
     <div class="footer-divider"></div>
@@ -653,6 +675,7 @@ const districts = [
 const districtGrid = document.getElementById("districtGrid");
 const locationStatus = document.getElementById("locationStatus");
 const locationMessage = document.getElementById("locationMessage");
+const locationButton = document.getElementById("locationButton");
 
 const modal = document.getElementById("redirectModal");
 const countdownElement = document.getElementById("countdown");
@@ -741,9 +764,12 @@ function renderDistricts() {
 function detectLocation() {
     if (!("geolocation" in navigator)) {
         locationMessage.textContent =
-            "Location unavailable. Choose your district manually.";
+            "Location is not supported. Choose a district manually.";
         return;
     }
+
+    locationButton.disabled = true;
+    locationButton.textContent = "Finding your district...";
 
     navigator.geolocation.getCurrentPosition(
         position => {
@@ -769,11 +795,15 @@ function detectLocation() {
             locationMessage.textContent =
                 `Showing ${nearestDistrict.name} first based on your location.`;
 
+            locationButton.textContent = "Location detected";
             renderDistricts();
         },
         () => {
             locationMessage.textContent =
-                "Choose your district to get started.";
+                "Location not shared. You can choose any district manually.";
+
+            locationButton.disabled = false;
+            locationButton.textContent = "Try Location Again";
         },
         {
             enableHighAccuracy: false,
@@ -782,6 +812,8 @@ function detectLocation() {
         }
     );
 }
+
+locationButton.addEventListener("click", detectLocation);
 
 function startRedirect(district) {
     if (redirecting) return;
@@ -847,19 +879,20 @@ async function loadVisitorCount() {
 
         const data = await response.json();
 
-        if (Number.isInteger(data.count) && data.count >= 0) {
-            countElement.textContent =
-                data.count.toLocaleString("en-IN");
-        } else {
+        if (!Number.isSafeInteger(data.count) || data.count < 0) {
             throw new Error("Invalid visitor count");
         }
-    } catch {
+
+        countElement.textContent =
+            data.count.toLocaleString("en-IN");
+
+    } catch (error) {
         countElement.textContent = "Unavailable";
+        console.error("Visitor count error:", error);
     }
 }
 
 renderDistricts();
-detectLocation();
 loadVisitorCount();
 </script>
 

@@ -1,7 +1,11 @@
+
 import { randomUUID } from "node:crypto";
 
+const COOKIE_NAME = "kerala_visitor";
+const REDIS_KEY = "kerala-catering:total-unique-visitors";
+
 export default async function handler(req, res) {
-    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
 
     if (req.method !== "GET") {
         res.setHeader("Allow", "GET");
@@ -23,32 +27,35 @@ export default async function handler(req, res) {
     try {
         const cookies = parseCookies(req.headers.cookie || "");
 
-        let visitorId = cookies.kerala_visitor;
+        let visitorId = cookies[COOKIE_NAME];
 
-        if (!visitorId || !/^[a-f0-9-]{36}$/i.test(visitorId)) {
+        const validVisitorId =
+            typeof visitorId === "string" &&
+            /^[a-f0-9-]{36}$/i.test(visitorId);
+
+        if (!validVisitorId) {
             visitorId = randomUUID();
 
             res.setHeader(
                 "Set-Cookie",
-                `kerala_visitor=${visitorId}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`
+                `${COOKIE_NAME}=${visitorId}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`
             );
         }
 
-        const now = Date.now();
+        const script = `
+            local added = redis.call(
+                "SADD",
+                KEYS[1],
+                ARGV[1]
+            )
 
-        const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+            local total = redis.call(
+                "SCARD",
+                KEYS[1]
+            )
 
-        const redisKey = "kerala-catering:visitors:last-24-hours";
-
-        const commands = [
-            ["ZADD", redisKey, now, visitorId],
-
-            ["ZREMRANGEBYSCORE", redisKey, "-inf", twentyFourHoursAgo],
-
-            ["ZCARD", redisKey],
-
-            ["EXPIRE", redisKey, 172800]
-        ];
+            return total
+        `;
 
         const redisResponse = await fetch(
             `${redisUrl.replace(/\/$/, "")}/pipeline`,
@@ -58,7 +65,15 @@ export default async function handler(req, res) {
                     Authorization: `Bearer ${redisToken}`,
                     "Content-Type": "application/json"
                 },
-                body: JSON.stringify(commands)
+                body: JSON.stringify([
+                    [
+                        "EVAL",
+                        script,
+                        "1",
+                        REDIS_KEY,
+                        visitorId
+                    ]
+                ])
             }
         );
 
@@ -68,19 +83,23 @@ export default async function handler(req, res) {
 
         const results = await redisResponse.json();
 
-        if (!Array.isArray(results) || results.length < 3) {
+        if (
+            !Array.isArray(results) ||
+            !results[0] ||
+            results[0].error
+        ) {
             throw new Error("Invalid Redis response");
         }
 
-        const count = Number(results[2]?.result);
+        const count = Number(results[0].result);
 
-        if (!Number.isInteger(count) || count < 0) {
-            throw new Error("Invalid visitor count result");
+        if (!Number.isSafeInteger(count) || count < 0) {
+            throw new Error("Invalid visitor count");
         }
 
         return res.status(200).json({
             count,
-            period: "last-24-hours"
+            type: "total-unique-visitors"
         });
 
     } catch (error) {
